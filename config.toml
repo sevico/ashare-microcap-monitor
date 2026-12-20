@@ -1,0 +1,55 @@
+# A股微盘拥挤度与壳价值监控程序 - 配置文件
+
+[data]
+# 本地 DuckDB 数据库文件（相对项目根目录）
+db_path = "data/microcap.duckdb"
+# HTML 看板与 CSV 导出目录
+output_dir = "output"
+# 看板默认展示年限（近 N 年）
+display_years = 3
+# 为保证滚动分位数起点平滑，在近3年基础上额外向前预热的交易日缓冲数
+warmup_trading_days = 120
+# 可选：强制指定历史拉取起始日期（如 "2022-01-01"），留空则自动按 display_years + warmup_trading_days 推算
+start_date = ""
+
+[sync]
+# 历史日线优先通道: "auto" (大跨度建库或Baostock限流时自动走腾讯高速通道，日常短缺口走Baostock), "tencent", "baostock"
+history_provider = "auto"
+# Baostock 并发进程数（匿名账户建议保持 1~2，过高易触发服务端 10001011 临时限流）
+baostock_workers = 2
+# 腾讯历史K线并发线程数
+tencent_workers = 20
+# 每拉取多少只股票向 DuckDB 批量提交一次断点（支持随时中断续传）
+batch_commit_size = 80
+# AkShare 网络请求重试次数
+akshare_retries = 3
+
+[universe]
+# 剔除上市未满 N 个交易日的次新股
+min_ipo_trading_days = 20
+# 历史已退市股摘牌前退市整理期剔除交易日数（2021退市新规后为15个交易日）
+delist_consolidation_days = 15
+# 纯净微盘池剔除的面值退市高危股价红线（不复权收盘价 < 1.50 元）
+clean_min_price = 1.50
+# 尾部动态分位数比例（0.05 表示后 5%）
+tail_quantile = 0.05
+# 原版对照指标的固定尾部股票数量
+orig_tail_count = 200
+# 默认主展示市值口径："total"（总市值）或 "circ"（流通市值）
+default_mv_type = "total"
+
+[signals]
+# 短期与长期滚动分位数窗口（交易日）
+short_window = 250
+long_window = 500
+# 成交额占比移动平均平滑窗口
+amt_ma_window = 5
+# 过热共振预警阈值（相对市值分位数 & 成交额占比分位数）
+overheat_mv_pct = 0.85
+overheat_amt_pct = 0.85
+# 微盘冰点赔率区阈值
+freeze_mv_pct = 0.15
+freeze_amt_pct = 0.20
+# 退市出清冲击预警阈值（壳出清裂口或尾部风险股占比处于过去250日的分位，且5日增幅超阈值）
+shell_stress_pct = 0.90
+shell_stress_delta5d = 0.03

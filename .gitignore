@@ -1,0 +1,33 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Local DuckDB database & WAL files (hundreds of MB, generated locally)
+data/*.duckdb
+data/*.duckdb.wal
+data/*.duckdb.tmp
+data/*.parquet
+data/*.db
+
+# Generated local reports & dashboards
+output/
+
+# Python bytecode & packaging artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS & IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
